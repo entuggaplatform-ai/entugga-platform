@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: 'export',       // Required for Electron — enables static HTML export
+  output: process.env.NEXT_PUBLIC_IS_ELECTRON === "true" ? 'export' : undefined,
   images: {
-    unoptimized: true,    // Required — next/image doesn't work with static export
+    unoptimized: true,
   },
 };
 
