@@ -1,0 +1,92 @@
+{
+  "name": "entugga",
+  "version": "0.1.0",
+  "private": true,
+  "repository": "https://github.com/entugga-safaris/desktop-app",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "electron:dev": "concurrently \"cross-env NEXT_PUBLIC_IS_ELECTRON=true npm run dev\" \"wait-on http://localhost:3000 && npm run build:electron && electron .\"",
+    "electron:build": "cross-env NEXT_PUBLIC_IS_ELECTRON=true npm run build && npm run build:electron && electron-builder",
+    "generate-icons": "node scripts/generate-icons.js"
+  },
+  "build": {
+    "appId": "com.entugga.safaris",
+    "productName": "Entugga Safaris",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "dist-electron/**/*",
+      "assets/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icons/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Entugga Safaris",
+      "uninstallDisplayName": "Entugga Safaris",
+      "installerIcon": "assets/icons/icon.ico",
+      "uninstallerIcon": "assets/icons/icon.ico"
+    },
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
+    }
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/modifiers": "^9.0.0",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@iconify/react": "^6.0.2",
+    "chart.js": "^4.5.1",
+    "date-fns": "^4.1.0",
+    "electron-updater": "^6.8.3",
+    "firebase": "^12.10.0",
+    "html-to-image": "^1.11.13",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "leaflet": "^1.9.4",
+    "leaflet-defaulticon-compatibility": "^0.1.2",
+    "lucide-react": "^0.575.0",
+    "modern-screenshot": "^4.6.8",
+    "next": "16.1.6",
+    "puppeteer": "^24.39.1",
+    "react": "19.2.3",
+    "react-chartjs-2": "^5.3.1",
+    "react-datepicker": "^9.1.0",
+    "react-dom": "19.2.3",
+    "react-leaflet": "^5.0.0",
+    "recharts": "^3.7.0"
+  },
+  "devDependencies": {
+    "@google-cloud/storage": "^7.19.0",
+    "@types/leaflet": "^1.9.21",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "electron": "^41.2.0",
+    "electron-builder": "^26.8.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
+    "png-to-ico": "^3.0.1",
+    "sharp": "^0.34.5",
+    "typescript": "^5",
+    "wait-on": "^9.0.4"
+  }
+}

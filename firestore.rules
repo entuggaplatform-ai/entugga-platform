@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function: Check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // New: Helper function to check if the current user is an admin (robust)
+    function isAdmin() {
+      return isAuth() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '').lower() == 'admin' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+        );
+    }
+    
+    // Profiles: Users can read all profiles (agents) but only write their own
+    match /users/{userId} {
+      allow list: if isAuth(); 
+      allow get: if isAuth();
+      allow write: if (isAuth() && request.auth.uid == userId) || isAdmin();
+      
+      // New: Allow access to user-specific appData (lodges, libraries, tracking)
+      match /appData/{document=**} {
+        allow read, write: if (isAuth() && request.auth.uid == userId) || isAdmin();
+      }
+    }
+
+    // Properties (Accommodation)
+    match /properties/{propertyId} {
+      allow read: if isAuth(); // Agents can view lodges
+      allow write: if isAuth(); // For now, any agent can add/update lodges
+    }
+
+    // Itineraries
+    match /itineraries/{itineraryId} {
+      allow read: if true; // Publicly readable for share links and PDF export
+      allow write: if isAuth(); 
+    }
+
+    // Reservations
+    // Global CRM visibility: all authenticated agents can access reservations
+    match /reservations/{reservationId} {
+      allow read, write: if isAuth();
+    }
+
+    // Itinerary Reservations (Individual items)
+    match /itinerary_reservations/{resId} {
+      allow read: if isAuth(); 
+      allow create, update, delete: if isAuth(); // Since these are shared within itineraries
+    }
+
+    // Costings
+    match /costings/{costingId} {
+      allow get, list, create, update, delete: if isAuth();
+    }
+
+
+    // Evaluations
+    match /evaluations/{evaluationId} {
+      allow read: if isAuth();
+      allow write: if isAuth();
+    }
+
+    // Tracked Trips (Live Dashboard)
+    match /tracked_trips/{tripId} {
+      allow read: if isAuth();
+      allow write: if isAuth(); // Agents can update tracking statuses
+    }
+
+    // Emails Tracking
+    match /emails/{emailId} {
+      allow get, list, create, update, delete: if isAuth();
+    }
+
+    // Work Board Activities
+    // Admins can read/write all docs. Users can only access their own.
+    match /work_activities/{docId} {
+      allow read: if isAuth() && (docId.matches('^' + request.auth.uid + '_.*') || isAdmin());
+      allow create: if isAuth() && (request.resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAuth() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // New Operational Modules: Fleet & Incident Tracker
+    match /fleet_management/{vhId} {
+      allow read, write: if isAuth(); 
+    }
+    match /incident_reports/{incId} {
+      allow read, write: if isAuth();
+    }
+  }
+}

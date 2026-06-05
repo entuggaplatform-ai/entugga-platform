@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    function isAuth() {
+        return request.auth != null;
+    }
+
+    // Accommodation Images
+    match /accommodations/{allPaths=**} {
+      allow read: if true; // Publicly readable for itineraries and display
+      allow write: if isAuth() && request.resource.size < 30 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // Itinerary Data (Images and PDF Exports) - Recursive match
+    match /itineraries/{allPaths=**} {
+      allow read: if true; // Publicly readable for shared itineraries
+      allow write: if isAuth() && request.resource.size < 30 * 1024 * 1024; // 30MB limit
+    }
+
+    // Company Logos
+    match /logos/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuth() && request.resource.size < 30 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // User Avatars / Profile Pics
+    match /profiles/{userId}/{allPaths=**} {
+      allow read: if isAuth();
+      allow write: if request.auth.uid == userId 
+                   && request.resource.size < 30 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // Work Board Evidence (Photos/Docs for Tasks)
+    match /work_evidence/{userId}/{allPaths=**} {
+      allow read: if isAuth(); 
+      allow write: if isAuth() && request.auth.uid == userId
+                   && request.resource.size < 30 * 1024 * 1024; // 30MB limit
+    }
+
+    // Reservation Documents / Receipts
+    match /reservations/{resId}/{allPaths=**} {
+      allow read: if isAuth();
+      allow write: if isAuth() && request.resource.size < 30 * 1024 * 1024; // 30MB limit
+    }
+
+    // New Operational Modules: Fleet & Incidents
+    match /fleet/{allPaths=**} {
+      allow read: if isAuth();
+      allow write: if isAuth() && request.resource.size < 30 * 1024 * 1024;
+    }
+    match /incidents/{allPaths=**} {
+      allow read: if isAuth();
+      allow write: if isAuth() && request.resource.size < 30 * 1024 * 1024;
+    }
+  }
+}

@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&display=swap');
+
+:root {
+  --font-inter: 'Inter', sans-serif;
+  --font-playfair: 'Playfair Display', serif;
+  --background: #fdfaf3;
+  --foreground: #1c1c1c;
+  --card-bg: #fff;
+  --radius-xl: 24px;
+  --radius-lg: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111;
+    --foreground: #f0f0f0;
+  }
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--background);
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-inter), 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .serif-title {
+  font-family: var(--font-playfair), 'Playfair Display', serif;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    color-scheme: dark;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRINT STYLES - Document Preview Isolation
+   These MUST be in globals.css to bypass styled-jsx scoping.
+   ═══════════════════════════════════════════════════════════ */
+@media print {
+
+  /* Step 1: Hide UI Noise (Centralized Removal) */
+  .sidebar,
+  .header,
+  .app-header,
+  .no-print,
+  .mini-logo,
+  .brand-section,
+  .board-header,
+  .stats-row,
+  .tab-bar,
+  .board-tabs,
+  .reservation-list,
+  .evaluation-list,
+  .active-filter-card,
+  .preview-header,
+  .detail-nav-row,
+  .preview-toolbar,
+  .itinerary-page-header,
+  .tab-switcher,
+  .back-btn,
+  .export-btn,
+  button:not(.btn-keep-print) {
+    display: none !important;
+  }
+
+  /* Step 2: Ensure Route Integrity */
+  html,
+  body,
+  .admin-layout,
+  .main-wrapper,
+  .content,
+  [class*="root"],
+  [class*="container"] {
+    visibility: visible !important;
+    display: block !important;
+    position: relative !important;
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .modal-overlay {
+    background: none !important;
+    backdrop-filter: none !important;
+    position: absolute !important;
+    display: block !important;
+    padding: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+  }
+
+  /* Step 3: Global Print Utilities */
+  .print-only {
+    display: block !important;
+  }
+
+  /* Step 4: Paper Document Formatting */
+  #printable-document {
+    position: relative !important;
+    margin: 0 auto !important;
+    padding: 1.5cm !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  /* Step 5: Page Margins */
+  @page {
+    size: auto;
+    margin: 0.5cm;
+  }
+
+  /* Force background colors and images to print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
